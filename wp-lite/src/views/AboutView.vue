@@ -2,6 +2,7 @@
   <div class="about">
     <h1>This is an post page</h1>
 
+
     <input type="text" v-model="newPostTitle" placeholder="Post Title" />
     <button @click="addPost">Add Post</button>
     <span v-if="showError">Have to enter a post title</span>
@@ -12,7 +13,6 @@
         {{ post.id }}
         <button @click="deletePost(post.id)">delete</button>
       </li>
-
     </ul>
   </div>
 </template>
