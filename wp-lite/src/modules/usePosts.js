@@ -1,9 +1,17 @@
 import { onMounted, ref } from 'vue'
-import { collection, onSnapshot, doc, addDoc, deleteDoc } from "firebase/firestore";
+import { collection, onSnapshot, doc, addDoc, deleteDoc,
+  // update, arrayUnion, arrayRemove
+  updateDoc, arrayUnion, arrayRemove
+ } from "firebase/firestore";
 import { db } from './firebase.js';
 
+// data aggregation and methods for posts - part III
+import { useAuth } from './useAuth' // Import your auth composable
 
 export function usePosts() {
+
+  // data aggregation and methods for posts - part III
+  const { currentUser } = useAuth() // Get current user
 
   const postsFBcollectionRef = 'posts';
 
@@ -31,7 +39,13 @@ export function usePosts() {
 
     try {
       await addDoc(collection(db, postsFBcollectionRef), {
-        title: newPostTitle.value
+        title: newPostTitle.value,
+        // data aggregation and methods for posts - part III
+        userId: currentUser.value?.uid, // Attach user ID
+        userEmail: currentUser.value?.email // Optional: attach email
+
+        // add "likes" array to each post - part V
+        , likes: [] // Initialize with an empty array
       });
       newPostTitle.value = '';
       showError.value = false;
@@ -51,5 +65,39 @@ export function usePosts() {
     }
   }
 
-  return { posts, newPostTitle, showError, addPost, deletePost };
+
+
+  // add "likes" array to each post - part V
+
+  // Like or unlike a post
+  const toggleLike = async (post) => {
+    if (!currentUser.value) return;
+    const postDoc = doc(db, postsFBcollectionRef, post.id);
+    const userId = currentUser.value.uid;
+    const hasLiked = post.likes && post.likes.includes(userId);
+
+// Log the current user object and like status
+    console.log("Current user object:", currentUser.value);
+    console.log(`User ${userId} has${hasLiked ? ' un' : ' '}liked post ${post.id}`);
+    // console could also be written in the if-else below - example below
+
+    try {
+      if (hasLiked) {
+        await updateDoc(postDoc, {
+          likes: arrayRemove(userId)
+        });
+        //console.log(`User ${userId} has unliked post ${post.id}`);
+      } else {
+        await updateDoc(postDoc, {
+          likes: arrayUnion(userId)
+        });
+      }
+    } catch (error) {
+      console.log("Error updating likes: ", error);
+    }
+  }
+
+  return { posts, newPostTitle, showError, addPost, deletePost,
+    // add "likes" array to each post - part V
+    toggleLike, currentUser };
 }
