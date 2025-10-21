@@ -29,13 +29,12 @@ export function usePosts() {
     });
   });
 
+  // Update addPost to accept imageUrl
   const addPost = async () => {
-
-    if (newPostTitle.value.trim() === '')
-  {
+    if (newPostTitle.value.trim() === '') {
       showError.value = true;
       return;
-  }
+    }
 
     try {
       await addDoc(collection(db, postsFBcollectionRef), {
@@ -97,7 +96,23 @@ export function usePosts() {
     }
   }
 
+  // Edit a post's title by ID
+  const editPost = async (id, newTitle) => {
+    if (!newTitle.trim()) {
+      console.log("Title cannot be empty.");
+      return;
+    }
+    try {
+      const postDoc = doc(db, postsFBcollectionRef, id);
+      await updateDoc(postDoc, { title: newTitle });
+    } catch (error) {
+      console.log("Error editing post: ", error);
+    }
+  }
+
   return { posts, newPostTitle, showError, addPost, deletePost,
     // add "likes" array to each post - part V
-    toggleLike, currentUser };
+    toggleLike, currentUser,
+    editPost // <-- expose editPost
+  };
 }

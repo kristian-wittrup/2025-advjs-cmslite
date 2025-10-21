@@ -12,7 +12,8 @@ import AuthButton from './components/AuthButton.vue';
       <nav>
         <RouterLink to="/">Home</RouterLink>
         <RouterLink to="/about">About</RouterLink>
-
+        <!-- Admin link -->
+        <RouterLink to="/admin">Admin</RouterLink>
         <AuthButton />
       </nav>
     </div>
